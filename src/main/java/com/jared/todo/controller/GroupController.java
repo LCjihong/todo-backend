@@ -4,6 +4,7 @@ import com.jared.todo.common.Response;
 import com.jared.todo.model.Group;
 import com.jared.todo.service.GroupService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,7 +18,7 @@ public class GroupController {
     }
 
     @PostMapping
-    public Response<Group> addGroup(@RequestBody Group group, HttpServletRequest request) {
+    public Response<Group> addGroup(@Valid @RequestBody Group group, HttpServletRequest request) {
         Integer userId = (Integer) request.getAttribute("userId");
         group.setUserId(userId);
         int result = groupService.addGroup(group);
@@ -44,7 +45,7 @@ public class GroupController {
     }
 
     @PutMapping
-    public Response<Group> updateGroup(@RequestBody Group group, HttpServletRequest request) {
+    public Response<Group> updateGroup(@Valid @RequestBody Group group, HttpServletRequest request) {
         Integer userId = (Integer) request.getAttribute("userId");
         if (!groupService.permissionVerification(group.getGroupId(), userId)) {
             return Response.error("无权操作此分组！");

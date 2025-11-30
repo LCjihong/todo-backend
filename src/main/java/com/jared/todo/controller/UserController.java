@@ -6,6 +6,7 @@ import com.jared.todo.model.User;
 import com.jared.todo.service.UserService;
 import com.jared.todo.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,7 +37,7 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public Response<Map<String, Object>> login(@RequestBody User loginUser) {
+    public Response<Map<String, Object>> login(@Valid @RequestBody User loginUser) {
         User user = userService.findByEmail(loginUser.getEmail());
         if (user == null) {
             return Response.error("用户不存在！");
@@ -50,7 +51,7 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public Response<Map<String, Object>> register(@RequestBody User user) {
+    public Response<Map<String, Object>> register(@Valid @RequestBody User user) {
         if (userService.findByEmail(user.getEmail()) != null) {
             return Response.error("邮箱已存在");
         }
@@ -70,7 +71,7 @@ public class UserController {
         return Response.success(user);
     }
     @PutMapping
-    public Response<User> changePassword(@RequestBody ChangePasswordParams data, HttpServletRequest request) {
+    public Response<User> changePassword(@Valid @RequestBody ChangePasswordParams data, HttpServletRequest request) {
         Integer userId = (Integer) request.getAttribute("userId");
         // 只能更改自己的密码，传了别人的也没用
         data.setId(userId);

@@ -4,6 +4,7 @@ import com.jared.todo.common.Response;
 import com.jared.todo.model.*;
 import com.jared.todo.service.TodoService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
@@ -50,7 +51,7 @@ public class TodoController {
         return Response.success(todoService.search(searchParams));
     }
     @PutMapping
-    public Response<Todo> update(@RequestBody TodoUpdateParams updateParams, HttpServletRequest request) {
+    public Response<Todo> update(@Valid @RequestBody TodoUpdateParams updateParams, HttpServletRequest request) {
         Integer userId = (Integer) request.getAttribute("userId");
         if (userId == null) {
             return Response.error("请先登录！");
@@ -66,7 +67,7 @@ public class TodoController {
         }
     }
     @PostMapping
-    public Response<Todo> create(@RequestBody Todo todo, HttpServletRequest request) {
+    public Response<Todo> create(@Valid @RequestBody Todo todo, HttpServletRequest request) {
         Integer userId = (Integer) request.getAttribute("userId");
         if (userId == null)  return Response.error("请先登录!");
         todo.setCreateTime(new Date());
