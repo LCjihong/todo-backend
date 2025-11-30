@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: todo
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/app_todo?serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=UTF-8&useUnicode=true
+    username: root
+    password: your_password_here
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis:
+  type-aliases-package: com.jared.todo.mapper
+  mapper-locations: classpath:mapper/*.xml
+
+
+jwt:
+  secret: your_jwt_secret_key_here_at_least_32_bytes
+  expiration: 604800000

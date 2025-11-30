@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jared.todo.mapper.GroupMapper">
+    <resultMap id="GroupMap" type="com.jared.todo.model.Group">
+        <id property="groupId" column="groupId" />
+        <result property="userId" column="userId" />
+        <result property="groupName" column="groupName" />
+    </resultMap>
+
+    <insert id="insert" parameterType="com.jared.todo.model.Group" useGeneratedKeys="true" keyProperty="groupId">
+        insert into todo_groups(userId, groupName) values (#{userId}, #{groupName})
+    </insert>
+    <update id="update" parameterType="com.jared.todo.model.Group">
+        update todo_groups set groupName=#{groupName} where groupId=#{groupId}
+    </update>
+    <delete id="delete" parameterType="int">
+        delete from todo_groups where groupId=#{groupId}
+    </delete>
+    <select id="findById" parameterType="int" resultMap="GroupMap">
+        select * from todo_groups where groupId=#{groupId}
+    </select>
+    <select id="findAllByUserId" parameterType="int" resultMap="GroupMap">
+        select * from todo_groups where userId=#{userId}
+    </select>
+</mapper>
