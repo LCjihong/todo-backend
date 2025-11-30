@@ -59,6 +59,8 @@ public class TodoController {
         int result = todoService.update(updateParams);
         if (result == 1) {
             return Response.success("修改成功！");
+        } else if (result == -1) {
+            return Response.error("无权操作！");
         } else {
             return Response.error("修改失败！");
         }

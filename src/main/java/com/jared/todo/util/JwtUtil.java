@@ -3,6 +3,8 @@ package com.jared.todo.util;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -12,6 +14,8 @@ import java.util.Date;
 
 @Component
 public class JwtUtil {
+    private static final Logger logger = LoggerFactory.getLogger(JwtUtil.class);
+
     @Value("${jwt.secret}")
     private String secretKey;
     @Value("${jwt.expiration:604800000}") // 7天
@@ -93,7 +97,7 @@ public class JwtUtil {
     public boolean validateToken(String token) {
         try {
             // 代码会自动验证签名和过期时间
-            // 如果token校验过期，会抛出异常
+            // 如果token无效或过期，会抛出异常
             Jwts.parser()
                     .verifyWith(getSigningKey())
                     .build()
@@ -101,16 +105,16 @@ public class JwtUtil {
             return true;
         } catch (io.jsonwebtoken.ExpiredJwtException e) {
             // Token过期
-            System.err.println("Token已过期: " + e.getMessage());
+            logger.warn("Token已过期: {}", e.getMessage());
         } catch (io.jsonwebtoken.security.SignatureException e) {
             // 签名验证失败
-            System.err.println("Token签名验证失败: " + e.getMessage());
+            logger.warn("Token签名验证失败: {}", e.getMessage());
         } catch (io.jsonwebtoken.MalformedJwtException e) {
             // Token格式错误
-            System.err.println("Token格式错误: " + e.getMessage());
+            logger.warn("Token格式错误: {}", e.getMessage());
         } catch (Exception e) {
             // 其他异常
-            System.err.println("JWT验证失败: " + e.getMessage());
+            logger.warn("JWT验证失败: {}", e.getMessage());
         }
         return false;
     }

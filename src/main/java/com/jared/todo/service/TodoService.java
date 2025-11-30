@@ -22,16 +22,23 @@ public class TodoService {
     }
     public Integer insert(Todo todo) {
         return todoMapper.insert(todo);
-    };
+    }
+
     public Integer update(TodoUpdateParams updateParams) {
+        // 权限验证：检查该 todo 是否属于当前用户
+        Todo existingTodo = todoMapper.findById(updateParams.getTodoId());
+        if (existingTodo == null || !updateParams.getUserId().equals(existingTodo.getUserId())) {
+            return -1; // 无权操作或记录不存在
+        }
         return todoMapper.update(updateParams);
     }
+
     public Integer delete(Integer id, Integer userId) {
         Todo todo = todoMapper.findById(id);
-        if (userId.equals(todo.getUserId())) {
-            return -1;
+        // 权限验证：检查该 todo 是否属于当前用户
+        if (todo == null || !userId.equals(todo.getUserId())) {
+            return -1; // 无权操作或记录不存在
         }
-        todo.setUserId(userId);
         return todoMapper.deleteById(id);
     }
     public Todo getById(Integer todoId) {
