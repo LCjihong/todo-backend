@@ -20,5 +20,12 @@ public class Group {
     @Size(max = 50, message = "分组名称长度不能超过50个字符")
     private String groupName;
 
+    /**
+     * 分组颜色（非必填）
+     * 存储颜色色值，如 "#FF5733" 或 "rgb(255,87,51)"
+     */
+    @Size(max = 30, message = "颜色值长度不能超过30个字符")
+    private String color;
+
     private Integer userId;
 }

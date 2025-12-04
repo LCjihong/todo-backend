@@ -7,13 +7,20 @@
         <id property="groupId" column="groupId" />
         <result property="userId" column="userId" />
         <result property="groupName" column="groupName" />
+        <result property="color" column="color" />
     </resultMap>
 
     <insert id="insert" parameterType="com.jared.todo.model.Group" useGeneratedKeys="true" keyProperty="groupId">
-        insert into todo_groups(userId, groupName) values (#{userId}, #{groupName})
+        insert into todo_groups(userId, groupName<if test="color != null">, color</if>)
+        values (#{userId}, #{groupName}<if test="color != null">, #{color}</if>)
     </insert>
     <update id="update" parameterType="com.jared.todo.model.Group">
-        update todo_groups set groupName=#{groupName} where groupId=#{groupId}
+        update todo_groups
+        <set>
+            groupName=#{groupName},
+            <if test="color != null">color=#{color},</if>
+        </set>
+        where groupId=#{groupId}
     </update>
     <delete id="delete" parameterType="int">
         delete from todo_groups where groupId=#{groupId}
