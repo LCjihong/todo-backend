@@ -25,7 +25,7 @@ public class Group {
      * 存储颜色色值，如 "#FF5733" 或 "rgb(255,87,51)"
      */
     @Size(max = 30, message = "颜色值长度不能超过30个字符")
-    private String color;
+    private String groupColor;
 
     private Integer userId;
 }
