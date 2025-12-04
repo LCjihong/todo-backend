@@ -5,30 +5,43 @@
 <mapper namespace="com.jared.todo.mapper.TodoMapper">
     <resultMap id="TodoMap" type="com.jared.todo.model.Todo">
         <id property="todoId" column="todoId" />
+        <result property="syncId" column="syncId" />
         <result property="userId" column="userId" />
         <result property="groupId" column="groupId" />
         <result property="title" column="title" />
         <result property="description" column="description" />
         <result property="isCompleted" column="isCompleted" />
         <result property="createTime" column="createTime" />
+        <result property="updatedAt" column="updatedAt" />
+        <result property="isDeleted" column="isDeleted" />
     </resultMap>
+
+    <!-- 插入新记录 -->
     <insert id="insert" parameterType="com.jared.todo.model.Todo" useGeneratedKeys="true" keyProperty="todoId">
         insert into todos(
             userId,
+            <if test="syncId != null">syncId,</if>
             <if test="groupId != null">groupId,</if>
             title,
             description,
             isCompleted,
-            createTime
+            createTime,
+            updatedAt,
+            isDeleted
         ) values (
             #{userId},
+            <if test="syncId != null">#{syncId},</if>
             <if test="groupId != null">#{groupId},</if>
             #{title},
             #{description},
             #{isCompleted},
-            #{createTime}
+            #{createTime},
+            #{updatedAt},
+            IFNULL(#{isDeleted}, false)
         )
     </insert>
+
+    <!-- 更新记录（同时更新 updatedAt） -->
     <update id="update" parameterType="com.jared.todo.model.TodoUpdateParams">
         update todos
         <set>
@@ -36,30 +49,71 @@
             <if test="description != null">description=#{description},</if>
             <if test="isCompleted != null">isCompleted=#{isCompleted},</if>
             <if test="isChangeGroup != null and isChangeGroup">groupId=#{groupId},</if>
+            updatedAt=NOW(),
         </set>
-        where todoId=#{todoId}
+        where todoId=#{todoId} and isDeleted=false
     </update>
 
+    <!-- 软删除（设置 isDeleted=true） -->
+    <update id="softDelete" parameterType="int">
+        update todos set isDeleted=true, updatedAt=NOW() where todoId=#{todoId}
+    </update>
+
+    <!-- 硬删除（真正删除，一般不用） -->
     <delete id="deleteById" parameterType="int">
         delete from todos where todoId=#{todoId}
     </delete>
+
+    <!-- 根据 ID 查询（包含已删除的） -->
     <select id="findById" resultMap="TodoMap" parameterType="int">
         select * from todos where todoId=#{todoId}
     </select>
+
+    <!-- 根据 syncId 查询（用于同步时去重） -->
+    <select id="findBySyncId" resultMap="TodoMap">
+        select * from todos where syncId=#{syncId} and userId=#{userId}
+    </select>
+
+    <!-- 查询用户的所有未删除记录 -->
     <select id="findAllByUser" resultMap="TodoMap" parameterType="int">
-        select * from todos where userId=#{userId}
+        select * from todos where userId=#{userId} and isDeleted=false
     </select>
+
+    <!-- 查询分组下的所有未删除记录 -->
     <select id="findAllByGroup" resultMap="TodoMap" parameterType="int">
-        select * from todos where groupId=#{groupId}
+        select * from todos where groupId=#{groupId} and isDeleted=false
     </select>
+
+    <!-- 搜索（仅搜索未删除的） -->
     <select id="search" resultMap="TodoMap" parameterType="com.jared.todo.model.TodoSearchParams">
         select * from todos
         <where>
-            userId=#{userId}
+            userId=#{userId} and isDeleted=false
             <if test="keywords != null">
                 and match(title, description)
                 against (#{keywords} in natural language mode)
             </if>
         </where>
     </select>
+
+    <!-- 同步用：查询指定时间之后更新的记录（包含已删除的，客户端需要知道哪些被删了） -->
+    <select id="findChangedAfter" resultMap="TodoMap">
+        select * from todos
+        where userId=#{userId} and updatedAt > #{lastSyncTime}
+        order by updatedAt asc
+    </select>
+
+    <!-- 同步用：批量更新（用于同步时的客户端优先策略） -->
+    <update id="syncUpdate" parameterType="com.jared.todo.model.Todo">
+        update todos
+        <set>
+            <if test="title != null">title=#{title},</if>
+            <if test="description != null">description=#{description},</if>
+            <if test="isCompleted != null">isCompleted=#{isCompleted},</if>
+            <if test="groupId != null">groupId=#{groupId},</if>
+            <if test="isDeleted != null">isDeleted=#{isDeleted},</if>
+            updatedAt=NOW(),
+        </set>
+        where todoId=#{todoId}
+    </update>
 </mapper>

@@ -5,30 +5,84 @@
 <mapper namespace="com.jared.todo.mapper.GroupMapper">
     <resultMap id="GroupMap" type="com.jared.todo.model.Group">
         <id property="groupId" column="groupId" />
+        <result property="syncId" column="syncId" />
         <result property="userId" column="userId" />
         <result property="groupName" column="groupName" />
         <result property="groupColor" column="groupColor" />
+        <result property="updatedAt" column="updatedAt" />
+        <result property="isDeleted" column="isDeleted" />
     </resultMap>
 
+    <!-- 插入新分组 -->
     <insert id="insert" parameterType="com.jared.todo.model.Group" useGeneratedKeys="true" keyProperty="groupId">
-        insert into todo_groups(userId, groupName<if test="groupColor != null">, groupColor</if>)
-        values (#{userId}, #{groupName}<if test="groupColor != null">, #{groupColor}</if>)
+        insert into todo_groups(
+            userId,
+            groupName
+            <if test="syncId != null">, syncId</if>
+            <if test="groupColor != null">, groupColor</if>
+            , updatedAt, isDeleted
+        )
+        values (
+            #{userId},
+            #{groupName}
+            <if test="syncId != null">, #{syncId}</if>
+            <if test="groupColor != null">, #{groupColor}</if>
+            , NOW(), IFNULL(#{isDeleted}, false)
+        )
     </insert>
+
+    <!-- 更新分组 -->
     <update id="update" parameterType="com.jared.todo.model.Group">
         update todo_groups
         <set>
             groupName=#{groupName},
             <if test="groupColor != null">groupColor=#{groupColor},</if>
+            updatedAt=NOW(),
         </set>
-        where groupId=#{groupId}
+        where groupId=#{groupId} and isDeleted=false
     </update>
+
+    <!-- 软删除 -->
+    <update id="softDelete" parameterType="int">
+        update todo_groups set isDeleted=true, updatedAt=NOW() where groupId=#{groupId}
+    </update>
+
+    <!-- 硬删除 -->
     <delete id="delete" parameterType="int">
         delete from todo_groups where groupId=#{groupId}
     </delete>
+
+    <!-- 根据 ID 查询（包含已删除的） -->
     <select id="findById" parameterType="int" resultMap="GroupMap">
         select * from todo_groups where groupId=#{groupId}
     </select>
-    <select id="findAllByUserId" parameterType="int" resultMap="GroupMap">
-        select * from todo_groups where userId=#{userId}
+
+    <!-- 根据 syncId 查询（用于同步时去重） -->
+    <select id="findBySyncId" resultMap="GroupMap">
+        select * from todo_groups where syncId=#{syncId} and userId=#{userId}
     </select>
+
+    <!-- 查询用户的所有未删除分组 -->
+    <select id="findAllByUserId" parameterType="int" resultMap="GroupMap">
+        select * from todo_groups where userId=#{userId} and isDeleted=false
+    </select>
+
+    <!-- 同步用：查询指定时间之后更新的记录 -->
+    <select id="findChangedAfter" resultMap="GroupMap">
+        select * from todo_groups
+        where userId=#{userId} and updatedAt > #{lastSyncTime}
+        order by updatedAt asc
+    </select>
+
+    <!-- 同步用：更新 -->
+    <update id="syncUpdate" parameterType="com.jared.todo.model.Group">
+        update todo_groups
+        <set>
+            <if test="groupName != null">groupName=#{groupName},</if>
+            <if test="groupColor != null">groupColor=#{groupColor},</if>
+            <if test="isDeleted != null">isDeleted=#{isDeleted},</if>
+            updatedAt=NOW(),
+        </set>
+        where groupId=#{groupId}
+    </update>
 </mapper>
